@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="description" content="CareerWay — job discovery, ATS-style skill matching and verified project proof for early-career developers.">
+ <title>CareerWay — Your next role starts with proof</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+ <link href="/assets/style.css" rel="stylesheet">
+ <script src="/assets/app.js" defer></script>
+</head>
+<body>
+ <a href="#main" class="skip">Skip to content</a>
+ <header class="site-header"><div class="header-inner">
+  <a href="/" class="logo" aria-label="CareerWay home"><span class="logo-mark">▣</span> Career<span class="logo-strong">Way</span></a>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false">☰ <span class="sr-only">Toggle navigation</span></button>
+  <nav id="main-nav" aria-label="Main navigation"><a href="/dashboard" data-nav="dashboard">Dashboard</a><a href="/jobs" data-nav="jobs">Jobs</a><a href="/bounties" data-nav="bounties">Bounties</a><a href="/resume" data-nav="resume">Resume</a><a href="/tracker" data-nav="tracker">Tracker</a><a href="/leaderboard" data-nav="leaderboard">Leaderboard</a><a href="/review" id="review-link" data-nav="review" hidden>Review queue</a></nav>
+  <div class="header-actions"><button id="theme-toggle" type="button" class="button ghost small" aria-label="Toggle light and dark theme">◐ <span id="theme-label">Theme</span></button><a href="/login" id="account-link" class="button outline small">Sign in</a></div>
+ </div></header>
+ <main id="main" class="container" tabindex="-1"><div class="loading">Loading CareerWay…</div></main>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <footer class="footer"><div class="container foot-inner"><span>▣ CareerWay <span class="muted">· Build proof, not just profiles.</span></span><span>CS344 Web Engineering · Academic demo</span></div></footer>
+</body>
+</html>
