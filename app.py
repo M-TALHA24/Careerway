@@ -1,4 +1,4 @@
-"""CareerWay CS344 MVP: FastAPI, JWT, SQLite, and skill-based job matching.
+"""CareerWay API: FastAPI, JWT, SQLite, and skill-based job matching.
 
 Start: uvicorn app:app --reload
 """
@@ -33,7 +33,7 @@ KNOWN_SKILLS = ['Python','JavaScript','TypeScript','React','HTML','CSS','FastAPI
                 'Figma','Accessibility','UI Design','Power BI','Excel','Pytest','JWT','Flutter','Dart',
                 'Linux','Networking','Machine Learning','CI/CD']
 STAGES = ['Saved','Applied','Interview','Offer','Rejected','Withdrawn']
-app = FastAPI(title='CareerWay API', version='1.0.0', description='CS344 academic MVP. Browse /docs for endpoints.')
+app = FastAPI(title='CareerWay API', version='1.0.0', description='Career discovery, profiles, skill matching and verified proof-of-work APIs. See /docs for endpoints.')
 init()
 
 class Credentials(BaseModel):

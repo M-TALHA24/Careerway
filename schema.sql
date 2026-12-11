@@ -1,4 +1,4 @@
--- CareerWay CS344 SQLite schema; automatically initialized by db.py
+-- CareerWay SQLite schema; automatically initialized by db.py
 
 PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS users (

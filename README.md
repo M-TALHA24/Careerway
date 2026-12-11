@@ -1,98 +1,103 @@
-# CareerWay — CS344 Web Engineering, Assignment 3
+# CareerWay
 
-CareerWay is an academic full-stack career platform for students and early-career developers. This **working semester MVP** follows the CareerWay Assignment 1 SRS and Assignment 2 visual design. It features authentication, candidate profiles, job search/import, skill-gap analysis, application Kanban, GitHub bounty claims and reviewer verification, public ranking, and tailored resume PDFs.
+**CareerWay** is a career development platform for students and early-career developers. It brings searchable opportunities, profile-based skill matching, tailored resumes, application tracking, and GitHub-backed proof of work into one place.
 
 **Repository:** https://github.com/M-TALHA24/Careerway
 
-> **Demo data notice:** All 36 preloaded job entries and 12 bounties are fictional academic examples. Do not interpret these postings as live opportunities. CareerWay does not scrape LinkedIn, auto-apply, execute untrusted GitHub code, or call an AI model. Matching is a transparent skill-overlap algorithm.
+## Features
 
-## Start locally
+- **Accounts and profiles:** candidate sign-up/sign-in, JWT authorization, editable skills, education, career preferences and portfolio links.
+- **Job discovery:** search and filter stored postings, or manually import a job description without scraping third-party sites.
+- **Role matching:** transparent required-skill overlap score, matching skills, gaps and relevant coding challenges.
+- **Applications:** persistent Saved, Applied, Interview, Offer, Rejected and Withdrawn stages.
+- **Proof of work:** time-limited bounty claims, GitHub submissions, reviewer feedback, verified skill badges and public rankings.
+- **Resume workspace:** job-focused PDF exports with relevant profile information, approved proof links and saved generation history.
+- **Responsive interface:** accessible navigation, mobile layout, and light/dark theme options.
 
-Python 3.10+ recommended (tested with Python 3.13).
+**Current development stage:** functional local prototype with a seeded demonstration dataset. Job listings and bounties are fictional samples—not currently open opportunities. The matching score is a simple explainable skill-overlap measure, not a prediction from an ATS or an AI service. CareerWay does not scrape LinkedIn, automatically apply for jobs, or run untrusted submitted code.
+
+## Run locally
+
+Requires **Python 3.10+**. Tested with Python 3.13.
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python seed_demo.py            # optional: create two fictional demo accounts
+python seed_demo.py                 # optional: sample candidate and reviewer accounts
 uvicorn app:app --reload
 ```
 
-Open **http://127.0.0.1:8000** for the website and **http://127.0.0.1:8000/docs** for interactive API documentation. Schema and demo jobs/bounties initialize automatically in `data/careerway.sqlite3`; no network services or paid API keys are needed. A committed SQL schema is in `schema.sql`.
+Visit **http://127.0.0.1:8000** to use CareerWay and **http://127.0.0.1:8000/docs** for the documented REST API. A SQLite database is automatically initialized under `data/` at first startup; `schema.sql` also describes its tables. No Node server or external database is required for local development.
 
-### Optional demo sign-ins (run `python seed_demo.py` first)
+### Optional demonstration accounts
+
+Only after running `python seed_demo.py`:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Candidate | `candidate@careerway.demo` | `DemoPass123!` |
 | Reviewer | `reviewer@careerway.demo` | `DemoPass123!` |
 
-The seed credentials are **public demonstration credentials only**. For any public deployment, delete them, set a long random `CAREERWAY_JWT_SECRET`, configure HTTPS, and replace the demo in-memory frontend token approach with hardened auth/session management. Never store genuine personal or sensitive data in this educational prototype.
+The example credentials and database records are **for local demonstration only**. Do not deploy them to a public production service.
 
-## Main pages
+## Interface routes
 
-- `/` Home/landing page and workflow overview
-- `/jobs` Search/filter jobs and manually import a description; `/jobs?job=1` shows a role analysis
-- `/dashboard` Saved applications, verified points and profile completion
-- `/profile` Structured profile, skills, portfolio and approved badges
-- `/bounties` Task directory, 48-hour claims, GitHub proof submission and status history
-- `/resume` Live preview, job selector and tailored PDF download with version history
-- `/tracker` Persistent Saved → Applied → Interview → Offer/Rejected Kanban
-- `/leaderboard` Public contributors by approved bounty points
-- `/review` Reviewer-only queue with scoring and approve/request-changes
-- `/login` and `/register` Account pages
+| Route | Function |
+| --- | --- |
+| `/` | Landing page and platform overview |
+| `/login`, `/register` | Authentication |
+| `/jobs` | Search/filter and manually import job descriptions |
+| `/dashboard` | Personal overview and progress |
+| `/profile` | Skills, education and portfolio |
+| `/tracker` | Persistent application board |
+| `/bounties` | Challenges, claims and submissions |
+| `/resume` | Job-specific resume preview and PDF download |
+| `/leaderboard` | Verified contributor rankings |
+| `/review` | Reviewer-only submission evaluation |
 
-All major pages share a top navigation and follow the Assignment 2 **Deep Teal #0F766E, Jet Ink #18181B, Bone Paper #F4F4F2** design system. Instrument Sans and IBM Plex Mono are fetched from Google Fonts when available, with offline system-font fallbacks. Manual light/dark preference is saved in the browser. Mobile navigation is keyboard accessible.
+## API and persistence
 
-## How the backend works
-
-| User action | API call | Persistent tables |
+| Operation | API | Data storage |
 | --- | --- | --- |
-| Register or log in | `POST /api/register`, `POST /api/login` | `users` |
-| Edit candidate profile | `PUT /api/profile` | `profiles` |
-| Filter/search/import jobs | `GET /api/jobs`, `POST /api/jobs/import` | `jobs` |
-| Evaluate role fit | `GET /api/jobs/{id}/match` | reads `profiles`, `jobs`, `bounties` |
-| Save or advance an application | `POST/PATCH /api/applications` | `applications` |
-| Claim and submit a bounty | `POST /api/bounties/{id}/claim`, `POST /api/claims/{id}/submit` | `claims` |
-| Approve project proof | `POST /api/review/{id}` | `claims` |
-| Show badges/rankings | `GET /api/verified-skills`, `GET /api/leaderboard` | reads `claims`, `bounties` |
-| Generate PDF resume | `POST /api/resumes/{job_id}` | `resumes` |
+| Authenticate | `POST /api/register`, `POST /api/login` | `users` |
+| Maintain profile | `GET/PUT /api/profile` | `profiles` |
+| Find/import jobs | `GET /api/jobs`, `POST /api/jobs/import` | `jobs` |
+| Evaluate match | `GET /api/jobs/{id}/match` | `profiles`, `jobs`, `bounties` |
+| Track applications | `GET/POST/PATCH/DELETE /api/applications` | `applications` |
+| Claim/submit bounty | `POST /api/bounties/{id}/claim`, `POST /api/claims/{id}/submit` | `claims` |
+| Review GitHub proof | `GET /api/review/queue`, `POST /api/review/{id}` | `claims` |
+| Show achievements | `GET /api/verified-skills`, `GET /api/leaderboard` | `claims`, `bounties` |
+| Generate resumes | `POST /api/resumes/{job_id}`, `GET /api/resumes` | `resumes` |
 
-Security measures include PBKDF2-SHA256 password hashing with per-user salt, signed JWTs, role-protected routes, parameterized SQL, data validation, ownership checks on applications and claims, and GitHub URL validation. A role cannot be elevated using public registration. Token storage in sessionStorage and SQLite are appropriate to a local class demo, **not a production security guarantee**.
+SQLite is accessed using prepared parameters and foreign-key constraints. Passwords are stored with salted PBKDF2-SHA256 hashes; private endpoints require signed JWTs and perform ownership/role checks. Set `CAREERWAY_JWT_SECRET` to a strong random secret before any nonlocal deployment. Token storage in browser `sessionStorage`, local SQLite, and demo-account setup must be reviewed and hardened before production use.
 
-### Seed data and match score
-
-The `db.py` seed routine inserts **36 sample job rows** (12 templates repeated as demonstrative examples) and 12 bounties once, if the database is empty. `seed_demo.py` optionally makes two accounts. Job search is driven by SQLite queries; no hardcoded frontend listing is used. The match score is calculated as:
-
-`score = round(100 × number of case-insensitive matched required skills / total required skills)`
-
-The analyzer displays both matched and missing skills, and recommends bounties whose skill tags overlap with missing skills. The score is a *simple ATS-style proxy*, not an actual applicant tracking system prediction.
-
-## Running tests
+## Test the application
 
 ```bash
 pytest -q
 ```
 
-`tests/test_flow.py` checks the full registered-candidate workflow, PDF output, role restrictions, duplicate account handling, and cross-user isolation. To capture website screenshots for reporting, start the server at `http://127.0.0.1:8765` with the demo database and run `python tests/capture_screenshots.py`. This optional script uses Playwright/Chromium and is not required to run the website.
+The test suite covers the account lifecycle, profile updates, filtered job feed, manual import, match calculation, saved applications, claims, reviewer authorization, generated PDF and data-isolation checks.
 
-## Technology choices and scope changes
+For browser screenshots, run the app with the demo seed database at port `8765` and execute `python tests/capture_screenshots.py` after installing Playwright and Chromium separately. Screenshots are development artifacts and are not required for the application to run.
 
-The original SRS proposed **React + FastAPI + MySQL/SQLAlchemy**. To produce a self-contained, easy-to-assess working implementation without Node or a database server, Assignment 3 uses **semantic HTML5 + external CSS + vanilla JavaScript + FastAPI + SQLite**. This is explicitly permitted by Assignment 3. Backend JSON API contracts and DB schema separate browser and server concerns; a React UI or MySQL deployment is possible later. This choice/deviation is documented in the report.
+## Stack and architecture
 
-Implemented: FR-01–FR-08, FR-10, FR-12–FR-14, and practical portions of FR-09 and FR-11 (verified badges/points and approved GitHub proof links in exported PDF). Out of scope/future improvements include production identity/session hardening, automated job feeds with freshness checks, full recruiter publishing interface, cloud deployment/CI, third-party verified ATS ranking, drag-and-drop Kanban, advanced resume templates, and automated bounty expiration background workers.
+- **Frontend:** semantic HTML5, external CSS, and modular vanilla JavaScript; responsive design with Instrument Sans and IBM Plex Mono fallbacks.
+- **Backend:** FastAPI with Pydantic models and documented REST endpoints.
+- **Data:** SQLite using the Python standard-library database adapter, schema constraints and seeded sample content.
+- **Authentication:** salted password hashing, JWTs, authorization and ownership checks.
+- **PDF exports:** ReportLab.
+- **Tests:** pytest and FastAPI TestClient; optional Playwright for browser captures.
 
-## Assignment deliverables
+The app currently favors a self-contained development setup. Longer-term work can add PostgreSQL/MySQL, background workers, approved third-party job APIs, advanced matching, drag-and-drop application management, a richer reviewer/publisher interface, hardened sessions, container deployment, CI, and production observability.
 
-The downloadable submission ZIP additionally contains `docs/Assignment3_Report.pdf` (six pages), screenshots of the rendered pages in desktop and mobile layouts, and the source code. The PDF documents the stack, database model, requirements coverage, implementation evidence, and contribution disclosure. Group members should **review, understand and meaningfully contribute to commits under their own GitHub accounts**; do not attribute machine-generated/other-person commits to them.
+## Contributing
 
-## Team (based on prior submitted proposal)
+Please open a feature branch, implement and test a focused improvement, and use a pull request for review. Keep credentials and local databases out of version control. See `.env.example` for configuration and `.gitignore` for excluded files.
 
-| Member | Proposed technical focus |
-| --- | --- |
-| Muhammad Talha | Backend authentication, matching, REST APIs and PDF resumes |
-| Shaheer Ahmed Qaiser | Data model, bounties, review workflow and testing |
-| Shehroz Shoukat Ali | Responsive frontend, job exploration and application tracker |
+## License
 
-These are **assigned responsibility areas**, not claims that each teammate authored a Git commit. Actual contribution history should be reflected accurately in the final submitted report.
+No license has been selected yet. Contact the repository maintainers before reusing the project outside this repository.
